@@ -74,6 +74,12 @@ CREATE TABLE IF NOT EXISTS users (
     deleted_at          TIMESTAMPTZ     NULL
 );
 
+-- ------------------------------------------------------------
+--  users — Usuarios del tenant
+--  INDEX PARA EL EMAIL EN MINÚSCULAS (para login case-insensitive)
+-- ------------------------------------------------------------
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (lower(email));
+
 CREATE TABLE IF NOT EXISTS settings (
     id              BIGSERIAL       PRIMARY KEY,
     nit             VARCHAR(15)     NOT NULL,
