@@ -290,6 +290,12 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 -- ------------------------------------------------------------
+--  users — Usuarios del tenant
+--  INDEX PARA EL EMAIL EN MINÚSCULAS (para login case-insensitive)
+-- ------------------------------------------------------------
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (lower(email));
+
+-- ------------------------------------------------------------
 --  settings — Configuración de la empresa dentro del tenant
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS settings (
