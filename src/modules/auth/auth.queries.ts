@@ -1,16 +1,17 @@
 import { query, tenantQuery } from '../../config/database.js';
+import type { UserRow, UserLoginRow, CompanyRow } from '../../shared/types/index.js';
 
 // Busca un usuario por email recorriendo todas las empresas activas
 // Se usa en el login — no sabemos a qué tenant pertenece hasta encontrarlo
-export const findUserByEmail = async (email: string) => {
-  const companies = await query(
+export const findUserByEmail = async (email: string): Promise<UserLoginRow | null> => {
+  const companies = await query<{ id: string; schema_name: string }>(
     `SELECT id, schema_name
      FROM public.companies
      WHERE is_active = true AND deleted_at IS NULL`
   );
 
   for (const company of companies.rows) {
-    const result = await tenantQuery(
+    const result = await tenantQuery<UserLoginRow>(
       company.schema_name,
       `SELECT
          u.id,
@@ -41,8 +42,8 @@ export const findUserByEmail = async (email: string) => {
 
 // Busca un usuario por su id interno dentro de su propio schema
 // Se usa para validar el token JWT en cada petición autenticada
-export const findUserById = async (id: number, schemaName: string) => {
-  const result = await tenantQuery(
+export const findUserById = async (id: number, schemaName: string): Promise<UserRow | null> => {
+  const result = await tenantQuery<UserRow>(
     schemaName,
     `SELECT
        u.id,
@@ -65,12 +66,12 @@ export const findUserById = async (id: number, schemaName: string) => {
 };
 
 // Buscar una empresa por su ID
-export const findCompanyById = async(id: number) => {
-  const result = await query(
+export const findCompanyById = async (id: number): Promise<CompanyRow | null> => {
+  const result = await query<CompanyRow>(
     `SELECT id
      FROM public.companies
-     WHERE is_active = true AND deleted_at IS NULL  AND id = $1`,
-     [id]
+     WHERE is_active = true AND deleted_at IS NULL AND id = $1`,
+    [id]
   );
 
   return result.rows[0] || null;

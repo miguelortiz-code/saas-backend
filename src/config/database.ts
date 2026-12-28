@@ -1,4 +1,4 @@
-import pg from 'pg';
+import pg, {QueryResultRow} from 'pg';
 import { ENV } from './env.js';
 import logger from './logger.js';
 
@@ -23,20 +23,22 @@ const pool = new Pool({
    });
 
 // Query simple — para tablas del schema public
-export const query = (text:string, params?: unknown[]) =>
-    pool.query(text, params);
+export const query = <T extends pg.QueryResultRow = pg.QueryResultRow>(
+    text: string,
+    params?: unknown[]
+) => pool.query<T>(text, params);
 
-// Query con tenant — cambia el search_path al schema de la empresa
-export const tenantQuery = async (
+// Query con tenant — cambiar el search_path al schema de la empresa
+export const tenantQuery = async <T extends pg.QueryResultRow = pg.QueryResultRow>(
     schemaName: string,
     text: string,
     params?: unknown[]
-) =>{
+) => {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
         await client.query(`SET LOCAL search_path TO ${schemaName}, public`);
-        const result = await client.query(text, params);
+        const result = await client.query<T>(text, params);
         await client.query('COMMIT');
         return result;
     } catch (error) {
@@ -45,7 +47,7 @@ export const tenantQuery = async (
     } finally {
         client.release();
     }
-}
+};
 
 // Transacción con tenant — para operaciones que deben ser todo o nada
 export const tenantTransaction = async (

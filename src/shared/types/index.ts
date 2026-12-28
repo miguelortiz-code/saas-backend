@@ -39,3 +39,26 @@ export interface PaginationParams {
     limit: number;
     offset: number;
 }
+
+// Fila que devuelve findUserById (usuario ya autenticado)
+export interface UserRow {
+    id: string;            // BIGINT llega como texto desde pg
+    code: string;          // UUID
+    first_name: string;
+    lastname: string;
+    email: string;
+    super_admin: boolean;
+    role_name: string;
+}
+
+// Fila que devuelve findUserByEmail (incluye datos para el login)
+export interface UserLoginRow extends UserRow {
+    password: string;
+    company_id: string;    // BIGINT llega como texto desde pg
+    schema_name: string;
+}
+
+// Fila que devuelve findCompanyById
+export interface CompanyRow {
+    id: string;
+}
